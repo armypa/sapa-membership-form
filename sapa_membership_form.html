@@ -1,0 +1,539 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAPA Membership Category Finder</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #22c55e;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --warn: #f59e0b;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, #666434, #0a0f1e);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    header {
+      margin-bottom: 18px;
+    }
+    .title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .card {
+      grid-column: span 12;
+      background: rgba(17, 24, 39, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    @media (min-width: 920px) {
+      .card.half { grid-column: span 6; }
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      border-bottom: 1px dashed #334155;
+      padding-bottom: 8px;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 24px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .muted { color: var(--muted); font-weight: 500; }
+    .help { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+    .field {
+      margin: 8px 0;
+    }
+    .field > .label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: block;
+    }
+    input[type="number"], select {
+      background: #0b1220;
+      border: 1px solid #253046;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 120px;
+    }
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+    }
+    .option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0b1220;
+      border: 1px solid #253046;
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-left: 8px;
+    }
+    .output {
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 14px;
+      background: #0b1220;
+    }
+    .output h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #052e1a;
+      border: 1px solid #14532d;
+      color: #86efac;
+      font-size: 0.8rem;
+      margin-right: 6px;
+    }
+    .note {
+      background: #1f2937;
+      border: 1px solid #334155;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    button {
+      border: 1px solid #2b384f;
+      background: #111827;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button.primary {
+      background: #0d4426;
+      border-color: #166534;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .hidden { display: none !important; }
+    .warning { color: var(--warn); }
+    .error { color: var(--error); }
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .small { font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">SAPA Membership Category Finder</div>
+      <p class="subtitle">Answer a few questions to determine your best-fit SAPA membership category and current dues.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card half" aria-labelledby="section-person">
+        <h2 id="section-person">Your Details</h2>
+        <div class="field">
+          <label for="age" class="label">Age <span class="badge">Used for 65+ dues</span></label>
+          <input type="number" id="age" min="0" max="120" placeholder="e.g., 34">
+        </div>
+      </section>
+
+      <section class="card half" aria-labelledby="section-student">
+        <h2 id="section-student">Student Status</h2>
+        <div class="field">
+          <div class="label">Are you currently a PA student?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="is_student" value="yes"> Yes</label>
+            <label class="option"><input type="radio" name="is_student" value="no"> No</label>
+          </div>
+        </div>
+
+        <div id="student-branch" class="hidden">
+          <div class="field">
+            <div class="label">Are you an IPAP PA student?</div>
+            <div class="option-group">
+              <label class="option"><input type="radio" name="is_ipap" value="yes"> Yes</label>
+              <label class="option"><input type="radio" name="is_ipap" value="no"> No</label>
+            </div>
+            <div class="help">IPAP = Interservice Physician Assistant Program</div>
+          </div>
+
+          <div id="non-ipap-extra" class="hidden">
+            <div class="field">
+              <div class="label">Are you enrolled in an approved PA training program?</div>
+              <div class="option-group">
+                <label class="option"><input type="radio" name="approved_program" value="yes"> Yes</label>
+                <label class="option"><input type="radio" name="approved_program" value="no"> No / Not sure</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="section-nonstudent">
+        <h2 id="section-nonstudent">If you are <em>not</em> a current student</h2>
+        <div class="field">
+          <div class="label">Have you graduated from an approved PA program?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="is_grad" value="yes"> Yes</label>
+            <label class="option"><input type="radio" name="is_grad" value="no"> No</label>
+          </div>
+        </div>
+
+        <div id="nccpa-row" class="hidden">
+          <div class="field">
+            <div class="label">Are you NCCPA-certified?</div>
+            <div class="option-group">
+              <label class="option"><input type="radio" name="is_nccpa" value="yes"> Yes</label>
+              <label class="option"><input type="radio" name="is_nccpa" value="no"> No</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="label">Which best describes your current/most recent role?</div>
+          <div class="option-group">
+            <label class="option"><input type="radio" name="affiliation" value="army"> U.S. Army PA (Active, ARNG, USAR) or honorably retired as a PA</label>
+            <label class="option"><input type="radio" name="affiliation" value="fed"> Federally employed PA (non-Army) or retired (e.g., State Dept, CIA, FBI, DoD civilian, USAF, USN, PHS, VA)</label>
+            <label class="option"><input type="radio" name="affiliation" value="civilian"> Civilian PA (no military or federal employment affiliation)</label>
+            <label class="option"><input type="radio" name="affiliation" value="supporter"> Physician / other healthcare professional / business / supporter (non-PA)</label>
+            <label class="option"><input type="radio" name="affiliation" value="other"> Other / Unsure</label>
+          </div>
+        </div>
+
+        <div id="aapa-sapa" class="hidden">
+          <div class="row">
+            <div class="field">
+              <div class="label">Are you an AAPA member?</div>
+              <div class="option-group">
+                <label class="option"><input type="radio" name="is_aapa" value="yes"> Yes</label>
+                <label class="option"><input type="radio" name="is_aapa" value="no"> No</label>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label">Do you designate SAPA as your Constituent Chapter?</div>
+              <div class="option-group">
+                <label class="option"><input type="radio" name="designate_sapa" value="yes"> Yes</label>
+                <label class="option"><input type="radio" name="designate_sapa" value="no"> No</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="section-result">
+        <h2 id="section-result">Result</h2>
+        <div id="output" class="output">
+          <h3>Complete the questions to see your category.</h3>
+          <div class="small muted">This will update automatically.</div>
+        </div>
+        <div class="actions">
+          <button id="copyBtn" class="primary" disabled>Copy Result</button>
+          <button id="resetBtn">Reset Form</button>
+        </div>
+        <div class="help">Students do not receive the 65+ dues rate. The 65+ rate ($15) applies to Fellow, Associate, Affiliate, Civilian Component, and Federally Employed PA categories.</div>
+      </section>
+    </div>
+
+    <footer class="small">
+      <div>Note: This tool summarizes SAPA membership criteria. If your situation is unique, please contact SAPA for a manual review.</div>
+    </footer>
+  </div>
+
+  <script>
+    const rights = {
+      "Student — IPAP": {
+        rights: [
+          "No voting rights for Society or Academy matters",
+          "May address the Society with consent from membership",
+          "Free during IPAP; +1 free year after PANCE/NCCPA (with proof)"
+        ]
+      },
+      "Student — Non-IPAP": {
+        rights: [
+          "No voting rights for Society or Academy matters",
+          "May address the Society with consent from membership"
+        ]
+      },
+      "Fellow": {
+        rights: [
+          "Voting rights in Society & Academy elections",
+          "May make motions and participate in discussions",
+          "Only Fellow members may hold office"
+        ]
+      },
+      "Associate": {
+        rights: [
+          "Voting rights in Society elections only (not AAPA issues/Delegates)",
+          "May make motions and participate in discussions",
+          "Not eligible to hold office unless later qualifying as Fellow"
+        ]
+      },
+      "Federally Employed PA": {
+        rights: [
+          "Voting rights in Society & Academy elections",
+          "May make motions and participate in discussions",
+          "Eligible to serve on the Board as Director At-Large"
+        ]
+      },
+      "Civilian Component": {
+        rights: [
+          "Voting rights in Society & Academy elections",
+          "May make motions and participate in discussions",
+          "Eligible to serve on the Board as Director At-Large"
+        ]
+      },
+      "Affiliate": {
+        rights: [
+          "No voting rights and cannot participate in SAPA affairs",
+          "May attend SAPA events and receive the newsletter",
+          "May address membership with approval from SAPA President/Board"
+        ]
+      }
+    };
+
+    function getRadio(name) {
+      const node = document.querySelector('input[name="' + name + '"]:checked');
+      return node ? node.value : null;
+    }
+
+    function parseAge() {
+      const v = document.getElementById('age').value;
+      if (!v) return null;
+      const n = parseInt(v, 10);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function show(id, on) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden', !on);
+    }
+
+    function computeCategory() {
+      const output = document.getElementById('output');
+      const copyBtn = document.getElementById('copyBtn');
+
+      const age = parseAge();
+
+      const isStudent = getRadio('is_student');
+      const isIPAP = getRadio('is_ipap');
+      const approvedProgram = getRadio('approved_program');
+
+      const isGrad = getRadio('is_grad');
+      const isNCCPA = getRadio('is_nccpa');
+
+      const affiliation = getRadio('affiliation');
+      const isAAPA = getRadio('is_aapa');
+      const designateSAPA = getRadio('designate_sapa');
+
+      // Toggle visibility of conditional rows
+      show('student-branch', isStudent === 'yes');
+      show('non-ipap-extra', isStudent === 'yes' && isIPAP === 'no');
+      show('nccpa-row', isGrad === 'yes');
+      // AAPA/SAPA questions matter for PA roles (army, fed, civilian)
+      const needsAAPA = (affiliation === 'army' || affiliation === 'fed' || affiliation === 'civilian');
+      show('aapa-sapa', needsAAPA);
+
+      let category = null;
+      let dues = null;
+      let notes = [];
+      let warn = null;
+
+      // Student path
+      if (isStudent === 'yes') {
+        if (isIPAP === 'yes') {
+          category = 'Student — IPAP';
+          dues = 0;
+          notes.push('Free during IPAP. +1 additional free year after PANCE/NCCPA certification (start = NCCPA date; contact SAPA with proof).');
+        } else if (isIPAP === 'no') {
+          if (approvedProgram === 'yes') {
+            category = 'Student — Non-IPAP';
+            dues = 5;
+          } else if (approvedProgram === 'no') {
+            warn = 'Non-IPAP students must be enrolled in an approved PA program to qualify for student membership.';
+            category = 'Affiliate';
+            dues = age >= 65 ? 15 : 50;
+            notes.push('Selected Affiliate due to not meeting student-eligibility requirement.');
+          } else {
+            // Waiting for confirmation
+            output.innerHTML = '<h3>Almost there…</h3><div class="muted">Confirm whether your program is an approved PA program.</div>';
+            copyBtn.disabled = true;
+            return;
+          }
+        } else {
+          // Waiting for IPAP yes/no
+          output.innerHTML = '<h3>Almost there…</h3><div class="muted">Confirm whether you are an IPAP student.</div>';
+          copyBtn.disabled = true;
+          return;
+        }
+      } else if (isStudent === 'no') {
+        // Non-student path
+        if (isGrad !== 'yes' || isNCCPA !== 'yes') {
+          // Not a NCCPA-certified PA -> Affiliate (or supporter)
+          category = 'Affiliate';
+          dues = age >= 65 ? 15 : 50;
+          notes.push('Not both a graduate and NCCPA-certified; defaulting to Affiliate.');
+        } else {
+          // Certified PA
+          if (affiliation === 'army') {
+            if (isAAPA === 'yes' && designateSAPA === 'yes') {
+              category = 'Fellow';
+            } else if (isAAPA || designateSAPA) {
+              category = 'Associate'; // partial condition still results in Associate
+            } else {
+              category = 'Associate';
+            }
+            dues = age >= 65 ? 15 : 50;
+          } else if (affiliation === 'fed') {
+            if (isAAPA === 'yes' && designateSAPA === 'yes') {
+              category = 'Federally Employed PA';
+            } else {
+              category = 'Affiliate';
+            }
+            dues = age >= 65 ? 15 : 50;
+          } else if (affiliation === 'civilian') {
+            if (isAAPA === 'yes' && designateSAPA === 'yes') {
+              category = 'Civilian Component';
+            } else {
+              category = 'Affiliate';
+            }
+            dues = age >= 65 ? 15 : 50;
+          } else if (affiliation === 'supporter' || affiliation === 'other' || !affiliation) {
+            category = 'Affiliate';
+            dues = age >= 65 ? 15 : 50;
+          }
+        }
+      } else {
+        output.innerHTML = '<h3>Start above</h3><div class="muted">Are you currently a PA student?</div>';
+        copyBtn.disabled = true;
+        return;
+      }
+
+      // Students do not use 65+ rate (reinforce)
+      if (category && category.startsWith('Student')) {
+        // ensure dues are student rates
+        if (category === 'Student — IPAP') dues = 0;
+        if (category === 'Student — Non-IPAP') dues = 5;
+      }
+
+      // Build result HTML
+      const rightsList = rights[category] ? rights[category].rights : [];
+      let rightsHTML = rightsList.length
+        ? '<ul>' + rightsList.map(r => '<li>' + r + '</li>').join('') + '</ul>'
+        : '';
+
+      const ageTag = (age !== null) ? '<span class="tag">Age: ' + age + '</span>' : '';
+      const duesTag = (dues !== null) ? '<span class="tag">Dues: $' + dues.toFixed(2) + '/year</span>' : '';
+
+      let noteHTML = '';
+      if (warn) noteHTML += '<div class="note warning">' + warn + '</div>';
+      if (notes.length) noteHTML += '<div class="note">' + notes.join('<br>') + '</div>';
+
+      output.innerHTML = `
+        <h3>Recommended Category: <strong>${category || '—'}</strong></h3>
+        <div>${ageTag} ${duesTag}</div>
+        <div class="help" style="margin-top:8px">If this doesn’t look right, review your answers above.</div>
+        <div style="margin-top:10px">
+          <div class="muted">Rights & Eligibility</div>
+          ${rightsHTML}
+        </div>
+        ${noteHTML}
+      `;
+
+      copyBtn.disabled = false;
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+      document.getElementById('age').value = '';
+      ['student-branch','non-ipap-extra','nccpa-row','aapa-sapa'].forEach(id => show(id, false));
+      document.getElementById('output').innerHTML = '<h3>Complete the questions to see your category.</h3><div class="small muted">This will update automatically.</div>';
+      document.getElementById('copyBtn').disabled = true;
+    }
+
+    function copyResult() {
+      const output = document.getElementById('output');
+      const text = output.innerText
+        .replace(/\n\n/g, '\n')
+        .trim();
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('copyBtn');
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = original, 1200);
+      });
+    }
+
+    // Wire events
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target.matches('input[type="radio"], input[type="number"], select')) {
+        computeCategory();
+      }
+    });
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('copyBtn').addEventListener('click', copyResult);
+
+    // Initial render
+    computeCategory();
+  </script>
+</body>
+</html>
